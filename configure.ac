@@ -8,6 +8,7 @@ AC_PREREQ(2.59)
 AC_INIT(Iperf,2.0.5)
 AC_CONFIG_HEADER([config.h])
 AM_INIT_AUTOMAKE()
+AM_MAINTAINER_MODE
 
 m4_include([m4/ax_create_stdint_h.m4])
 m4_include([m4/dast.m4])
