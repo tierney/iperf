@@ -14,4 +14,4 @@ aclocal $ACLOCAL_OPTS || exit 1
 autoheader || exit 1
 autoconf || exit 1
 
-automake --add-missing --include-deps --foreign || exit 1
+automake --add-missing --copy --force-missing --include-deps --foreign || exit 1
