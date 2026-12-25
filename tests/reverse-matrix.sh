@@ -41,6 +41,16 @@ cleanup_server() {
   local pid="$1"
   if kill -0 "$pid" >/dev/null 2>&1; then
     kill "$pid" >/dev/null 2>&1 || true
+    local i
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      if ! kill -0 "$pid" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.2
+    done
+    if kill -0 "$pid" >/dev/null 2>&1; then
+      kill -9 "$pid" >/dev/null 2>&1 || true
+    fi
     wait "$pid" >/dev/null 2>&1 || true
   fi
 }
@@ -50,7 +60,7 @@ run_with_timeout() {
   shift
 
   if [[ -n "$TIMEOUT_BIN" ]]; then
-    "$TIMEOUT_BIN" "$timeout_sec" "$@"
+    "$TIMEOUT_BIN" -k 5 "$timeout_sec" "$@"
     return $?
   fi
 
@@ -110,6 +120,10 @@ run_case() {
   local prefix="$TMPDIR_RUN/${suite}_${case_name}"
   local server_log="${prefix}.server.log"
   local client_log="${prefix}.client.log"
+
+  local listen_port=$((port + 1000))
+  server_args="${server_args//__LISTEN_PORT__/$listen_port}"
+  client_args="${client_args//__LISTEN_PORT__/$listen_port}"
 
   local server_cmd=("$bin" -s -p "$port")
   if [[ -n "$server_args" ]]; then
