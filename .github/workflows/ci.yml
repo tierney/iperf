@@ -2,13 +2,15 @@ name: ci
 
 on:
   push:
+    branches: [master]
   pull_request:
 
 jobs:
   legacy-linux-build-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -23,9 +25,12 @@ jobs:
         run: make distcheck
 
   legacy-macos-build-check:
-    runs-on: macos-latest
+    # Avoid macos-latest (macos-26-arm64), whose runner pool hits 15m acquisition timeouts
+    # under GitHub arm64 capacity constraints. macos-15-intel is supported through Nov 2027.
+    runs-on: macos-15-intel
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Configure
         run: ./configure
       - name: Build
@@ -37,8 +42,9 @@ jobs:
 
   compare-with-iperf3:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install dependencies
         run: |
           sudo apt-get update
